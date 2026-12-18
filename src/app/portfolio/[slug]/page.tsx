@@ -178,6 +178,34 @@ export default async function PortfolioDetailPage({ params }: RouteParams) {
         <div className="h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent" />
       </div>
 
+      {/* ── Feature video (a short showcase of a headline feature) ── */}
+      {project.featureVideo && (
+        <section
+          className="pt-16 lg:pt-20"
+          aria-labelledby="feature-video-heading"
+        >
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <span className="inline-flex items-center gap-2.5 text-cyan-400 text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+              <span
+                className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 animate-pulse-dot"
+                aria-hidden
+              />
+              {project.featureVideo.kicker}
+            </span>
+            <h2
+              id="feature-video-heading"
+              className="font-display text-2xl md:text-3xl font-bold tracking-tight mb-4 text-white"
+            >
+              {project.featureVideo.heading}
+            </h2>
+            <p className="text-gray-300 leading-relaxed max-w-3xl mb-10">
+              {project.featureVideo.lede}
+            </p>
+            <ProjectVideo video={project.featureVideo} />
+          </div>
+        </section>
+      )}
+
       {/* ── How it works video ── */}
       {project.howItWorksVideo && (
         <section className="py-16 lg:py-20" aria-label="How it works">
@@ -287,6 +315,24 @@ export default async function PortfolioDetailPage({ params }: RouteParams) {
               {project.description.map((para, i) => (
                 <p key={i}>{para}</p>
               ))}
+              {project.features && project.features.length > 0 && (
+                <ul className="space-y-3 pt-1">
+                  {project.features.map((f) => (
+                    <li key={f.title} className="flex gap-3">
+                      <span
+                        className="mt-[0.6rem] w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"
+                        aria-hidden
+                      />
+                      <span>
+                        <strong className="text-white font-semibold">
+                          {f.title}
+                        </strong>{" "}
+                        {f.body}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </section>

@@ -24,13 +24,32 @@ export interface DesignDecision {
   body: string;
 }
 
-/** A self-hosted, silent walkthrough video. Width and height set the frame's aspect ratio. */
+/** A self-hosted walkthrough video. Width and height set the frame's aspect ratio. */
 export interface Video {
   src: string;
   poster: string;
   title: string;
   width: number;
   height: number;
+  /**
+   * Plays muted and looped while on screen, unless the reader prefers reduced
+   * motion. Only for short clips; the long walkthroughs wait for a click.
+   */
+  autoplay?: boolean;
+}
+
+/** A short showcase of a headline feature, shown above the how-it-works video. */
+export interface FeatureVideo extends Video {
+  /** Small kicker over the heading, e.g. "New: The Feeder". */
+  kicker: string;
+  heading: string;
+  lede: string;
+}
+
+/** One bullet of an Overview feature list: a bold lead-in and a sentence or two. */
+export interface Feature {
+  title: string;
+  body: string;
 }
 
 /** One page of a project that anonymous visitors can open, no account needed. */
@@ -56,6 +75,8 @@ export interface Project {
   tagline: string;
   /** Overview paragraphs. Omitted on projects whose how-it-works video tells the story. */
   description?: string[];
+  /** Overview feature list, rendered as bullets after the description paragraphs. */
+  features?: Feature[];
   thumbnail: Screenshot;
   heroImage?: Screenshot;
   /** The app itself, shown at the foot of the hero when `heroImage` is art rather than a screenshot. */
@@ -67,7 +88,9 @@ export interface Project {
   designDecisions?: DesignDecision[];
   /** Live pages open to anonymous visitors. Renders a section under the how-it-works video when present. */
   publicPages?: PublicPages;
-  /** Architecture walkthrough. Renders under the hero. */
+  /** Headline-feature showcase. Renders under the hero, above the how-it-works video. */
+  featureVideo?: FeatureVideo;
+  /** Architecture walkthrough. Renders under the hero, after any feature video. */
   howItWorksVideo?: Video;
   /** UI walkthrough. Renders in the gallery's slot, after Overview. */
   tourVideo?: Video;
@@ -126,16 +149,73 @@ export const projects: Project[] = [
     slug: "aviary",
     title: "The Aviary",
     tagline:
-      "Always-on acoustic bird identification at the edge: three family monitoring stations, one riding security-camera audio and two on budget lavalier mics, each feeding a living life list with AI-written field notes.",
+      "Always-on acoustic bird identification at the edge, and a live 3D feeder that lets you watch your yard: every bird the three monitoring stations hear flies in, perches and sings its own recording, in the yard's real weather, beside a living life list with AI-written field notes.",
     description: [
       "The Aviary is the public face of a wildlife-monitoring platform that listens to the yard around the clock. An always-on listener service pulls live audio from outdoor microphones, runs Cornell's BirdNET classifier on every 3-second window, and files each accepted detection into an append-only bird record: a life list of every species ever heard (its first-heard moment and first recording preserved forever), one curated audio clip per visit, and the visit history behind them. The Aviary web app presents that record as something a family actually wants to open: a life-list grid of species tiles, a live ticker of arrivals with inline clip playback, and per-species profile pages with portraits, visit-rhythm charts, and AI-written field notes.",
-      "The field notes are the feature I'm proudest of. Each species gets two short essays, one on its daily rhythm and one on how weather moves its odds, built by joining every detection against time of day and the yard's own weather record. At home that record comes from an Ecowitt weather station on the property, logging wind, temperature, and rainfall every five minutes; stations without weather hardware read OpenWeatherMap instead. Hyperlocal truth where it exists, a clean fallback where it doesn't. The statistics keep themselves honest: every claim is an exposure-normalized rate ('shows up more in rain' only counts against how many rainy hours there actually were), computed inside each species' own active hours so a dawn effect can't masquerade as a weather effect, and the on-site rain sensor outranks the weather API when the two disagree about whether it's raining.",
+    ],
+    features: [
+      {
+        title: "Listens around the clock.",
+        body: "Three stations identify every bird they hear, three seconds at a time, day and night.",
+      },
+      {
+        title: "A life list that never forgets.",
+        body: "Every species ever heard, with its first-heard moment and first recording kept forever, and a flyway life list across all the stations.",
+      },
+      {
+        title: "Live arrivals.",
+        body: "A ticker of birds as they are heard, each visit's recording a tap away, and a banner when a rare visitor drops in.",
+      },
+      {
+        title: "The Feeder, a live 3D yard.",
+        body: "Every bird heard flies in, perches, pecks at seed and sings its own recording. Woodpeckers cling to a swinging suet cage, turkeys, pheasants and ducks walk in on the ground, and geese heard overhead fly across the sky.",
+      },
+      {
+        title: "The yard's real weather.",
+        body: "Rain, snow that piles up on the feeder, wind that sways the suet cage, light from dawn to night, and the real temperature on the thermometer.",
+      },
+      {
+        title: "Birds that answer each other.",
+        body: "Birds at the feeder turn and reply to each other's songs, over a soft bed of wind, rain, and the clink of the suet cage.",
+      },
+      {
+        title: "Never a dull feeder.",
+        body: "On a quiet day the Feeder replays the day's busy spells, and rare visitors and first-ever sightings get replays of their own.",
+      },
+      {
+        title: "Species profiles.",
+        body: "Portraits, visit-rhythm charts, and a tap-a-bird card with each species' best song.",
+      },
+      {
+        title: "Field notes written by AI, checked by math.",
+        body: "Two short essays per species, on its daily rhythm and on how weather moves its odds. Every number is computed first, so the AI never invents one.",
+      },
+      {
+        title: "Hyperlocal weather.",
+        body: "A weather station on the property logs wind, temperature, and rain every five minutes; stations without one fall back to a weather service.",
+      },
+      {
+        title: "A question of the week.",
+        body: "A bird quiz built from the yard's own record.",
+      },
     ],
     thumbnail: aviaryDashboard,
     heroImage: aviaryHero,
     appScreenshot: aviaryDashboard,
-    // Two Claude Design videos carry the architecture and the UI tour, in
-    // place of the spec-sheet diagram and the captioned screenshot grid.
+    // A short silent-by-default loop of the Feeder leads; two Claude Design
+    // videos carry the architecture and the UI tour, in place of the
+    // spec-sheet diagram and the captioned screenshot grid.
+    featureVideo: {
+      src: "/video/aviary/feeder.mp4",
+      poster: "/video/aviary/feeder-poster.jpg",
+      title: "The Feeder, a live 3D feeder scene",
+      width: 1920,
+      height: 1080,
+      autoplay: true,
+      kicker: "New: The Feeder",
+      heading: "Watch the yard, live",
+      lede: "Every bird a station hears flies in, perches, and sings its own recording, in the yard's real weather. Turn the sound on to hear them.",
+    },
     howItWorksVideo: {
       src: "/video/aviary/how-it-works.mp4",
       poster: "/video/aviary/how-it-works-poster.jpg",
@@ -151,7 +231,7 @@ export const projects: Project[] = [
       height: 720,
     },
     screenshots: [],
-    tags: ["Edge ML", "BirdNET", "Python", "Next.js", "MQTT"],
+    tags: ["Edge ML", "BirdNET", "3D / WebGL", "Python", "Next.js", "MQTT"],
     techStack: [
       "Python",
       "BirdNET (Cornell Lab)",
@@ -166,12 +246,19 @@ export const projects: Project[] = [
       "Next.js (App Router)",
       "TypeScript",
       "Tailwind CSS",
+      "Three.js (WebGL)",
+      "Blender (Python-scripted models)",
+      "Web Audio API",
       "Ollama (local LLM)",
       "systemd / Ubuntu",
       "Tailscale",
       "pytest / Vitest",
     ],
     designDecisions: [
+      {
+        title: "Nothing on the feeder is made up.",
+        body: "Every bird in the Feeder was really heard minutes ago and sings its own recording. On a quiet day the scene replays real visits rather than inventing activity, and the weather, light, and temperature come from the station's own record. The animation is a way of showing the data, not decoration on top of it.",
+      },
       {
         title:
           "The statistics are computed in Python; the LLM only narrates them.",
